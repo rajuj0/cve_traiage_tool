@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cve-triage-tool"
+version = "0.1.0"
+description = "Triage (PURL, CVE) pairs against OSV.dev and Alpine SecDB: RELEVANT / FALSE_POSITIVE / NOT_TRACKED."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Rajshekhar Patil" }]
+keywords = ["cve", "vulnerability", "triage", "purl", "osv", "alpine", "secdb", "sbom"]
+dependencies = []  # runtime: Python standard library only
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+cve-triage = "cve_triage.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["cve_triage*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

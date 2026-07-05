@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: cve-triage-tool
+Version: 0.1.0
+Summary: Triage (PURL, CVE) pairs against OSV.dev and Alpine SecDB: RELEVANT / FALSE_POSITIVE / NOT_TRACKED.
+Author: Rajshekhar Patil
+License: MIT
+Keywords: cve,vulnerability,triage,purl,osv,alpine,secdb,sbom
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"
