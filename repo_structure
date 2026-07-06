@@ -257,5 +257,3 @@ The repo is split into three layers:
 3. Production support
    Worker, database store, Docker, CI, documentation, and AWS infrastructure reference.
 '''
-
-This structure keeps the project simple for the assessment while also showing how the same tool can be extended into a productiongrade vulnerability triage service.
