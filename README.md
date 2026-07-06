@@ -181,6 +181,5 @@ For OSV, the tool first queries the package and installed version. It only marks
 
 For Alpine, the tool uses the distro qualifier, for example '?distro=alpine-3.21', and reads both 'main.json' and 'community.json'. If a CVE appears under fixed version 'X', installed versions lower than 'X' are treated as affected. Fixed version '0' means will-not-fix and is returned as 'RELEVANT' with a note.
 
-## Architecture
-
-See ['docs/architecture.md'](docs/architecture.md).
+## Repo Structure
+https://github.com/rajuj0/cve_traiage_tool/blob/main/repo_structure
