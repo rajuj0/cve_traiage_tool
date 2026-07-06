@@ -1,0 +1,261 @@
+Use this Repo Structure Overview section in your README or submission document.
+
+'''text id="2hx4x9"
+cvetriageprodgrade/
+│
+├── cve_triage/
+│   ├── cli.py
+│   ├── engine.py
+│   ├── models.py
+│   ├── purl.py
+│   ├── versioning.py
+│   ├── output.py
+│   ├── http.py
+│   │
+│   ├── providers/
+│   │   ├── local.py
+│   │   ├── osv.py
+│   │   ├── alpine.py
+│   │   ├── nvd.py
+│   │   └── auto.py
+│   │
+│   └── app/
+│       ├── api.py
+│       ├── service.py
+│       ├── store.py
+│       ├── queue.py
+│       ├── worker.py
+│       ├── config.py
+│       └── logging.py
+│
+├── examples/
+│   ├── assessmentinput.csv
+│   ├── assessmentinput.json
+│   └── vuln_db.json
+│
+├── tests/
+│   ├── test_cli.py
+│   ├── test_engine.py
+│   ├── test_purl.py
+│   ├── test_versioning.py
+│   ├── test_providers.py
+│   └── test_api.py
+│
+├── docs/
+│   ├── architecture.md
+│   └── images/
+│
+├── infra/
+│   ├── sql/
+│   │   └── 001_schema.sql
+│   └── terraform/
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── Dockerfile
+├── dockercompose.yml
+├── Makefile
+├── pyproject.toml
+└── README.md
+'''
+
+## Repository Structure Explanation
+
+The project is organized so that the core CVE triage logic is separate from the way the tool is used. This allows the same logic to run from the command line, from the API, or from a background worker.
+
+### 'cve_triage/'
+
+This is the main Python package.
+
+It contains the reusable triage logic used by both the CLI and the API.
+
+'''text id="nafr9w"
+cve_triage/
+'''
+
+Important files:
+
+'''text id="76ptnq"
+cli.py          Commandline entry point for offline assessment runs.
+engine.py       Main verdict calculation logic.
+models.py       Shared data models for input and output.
+purl.py         Parses Package URLs into ecosystem, package, version, and distro.
+versioning.py   Handles version comparison, including Alpinestyle versions.
+output.py       Converts results into JSON or CSV.
+http.py         Small HTTP helper and error handling.
+'''
+
+### 'cve_triage/providers/'
+
+This folder contains the different vulnerability data sources.
+
+'''text id="4kfxbq"
+providers/
+'''
+
+Provider files:
+
+'''text id="4ackao"
+local.py      Reads local/offline vulnerability data.
+osv.py        Queries OSV.dev for application packages like Maven, PyPI, npm, and Go.
+alpine.py     Reads Alpine SecDB data for apk packages.
+nvd.py        Fetches NVD severity and CVSS score.
+auto.py       Routes each PURL to the correct provider automatically.
+'''
+
+The 'auto' provider is important because it decides the source based on the PURL:
+
+'''text id="y6mj27"
+pkg:apk     > Alpine SecDB
+pkg:maven   > OSV
+pkg:pypi    > OSV
+pkg:npm     > OSV
+pkg:golang  > OSV
+'''
+
+### 'cve_triage/app/'
+
+This folder contains the productionstyle API and worker implementation.
+
+'''text id="5ow31u"
+app/
+'''
+
+Important files:
+
+'''text id="004xzp"
+api.py       FastAPI application with health, readiness, triage, bulk job, job status, and result endpoints.
+service.py   Service layer that connects the API to the triage engine.
+store.py     Databasebacked job and result store using SQLAlchemy.
+queue.py     Queue abstraction for local mode and SQS mode.
+worker.py    Background worker that processes queued bulk jobs.
+config.py    Environmentbased configuration.
+logging.py   JSONstyle logging setup for API and worker logs.
+'''
+
+This makes the project productionfriendly because bulk scans can be handled asynchronously instead of blocking the API request.
+
+### 'examples/'
+
+This folder contains sample input files.
+
+'''text id="a8zp3s"
+examples/
+'''
+
+Files:
+
+'''text id="62sl44"
+assessmentinput.csv    CSV input using the assessment PURL/CVE test cases.
+assessmentinput.json   JSON version of the same assessment data.
+vuln_db.json            Local offline vulnerability data for deterministic tests.
+'''
+
+These files are useful for demo and validation.
+
+Example:
+
+'''bash id="ideh9r"
+cvetriage input examples/assessmentinput.csv provider auto output 
+'''
+
+### 'tests/'
+
+This folder contains unit and API tests.
+
+'''text id="fl3v8o"
+tests/
+'''
+
+The tests cover:
+
+'''text id="tz9adz"
+ PURL parsing
+ Version comparison
+ Verdict calculation
+ OSV provider behavior
+ Alpine SecDB behavior
+ NVD severity parsing
+ CLI execution
+ API endpoints
+ Bulk job flow
+'''
+
+Current validation:
+
+'''text id="lqmdhk"
+26 tests passing
+'''
+
+### 'docs/'
+
+This folder contains project documentation and screenshots.
+
+'''text id="p92ii3"
+docs/
+'''
+
+Files:
+
+'''text id="zbvt21"
+architecture.md    Humanreadable architecture explanation.
+images/            Screenshots for test output, CLI output, API validation, and Docker/API proof.
+'''
+
+This helps the reviewer quickly understand the design and see proof that the tool was tested.
+
+### 'infra/'
+
+This folder contains production deployment references.
+
+'''text id="vudqfx"
+infra/
+'''
+
+Structure:
+
+'''text id="7syuhc"
+infra/sql/001_schema.sql    PostgreSQL schema for jobs, job items, provider cache, and audit events.
+infra/terraform/            AWS deployment skeleton for ECS, SQS, Aurora, and related services.
+'''
+
+This shows how the tool can move from local execution to a production AWS setup.
+
+### '.github/workflows/'
+
+This folder contains CI automation.
+
+'''text id="th06l1"
+.github/workflows/ci.yml
+'''
+
+The workflow runs tests automatically when code is pushed or a pull request is opened.
+
+### Rootlevel files
+
+'''text id="u1omns"
+README.md             Main project guide.
+pyproject.toml        Python packaging, dependencies, and test configuration.
+Makefile              Common commands for test, CLI run, API run, and worker run.
+Dockerfile            Builds the application container.
+dockercompose.yml    Runs API, worker, and PostgreSQL locally.
+'''
+
+## Highlevel Summary
+
+The repo is split into three layers:
+
+'''text id="bdwxop"
+1. Core engine
+   Handles PURL parsing, provider routing, version checks, and verdict creation.
+
+2. Interfaces
+   CLI for offline assessment and FastAPI for service/API usage.
+
+3. Production support
+   Worker, database store, Docker, CI, documentation, and AWS infrastructure reference.
+'''
+
+This structure keeps the project simple for the assessment while also showing how the same tool can be extended into a productiongrade vulnerability triage service.
